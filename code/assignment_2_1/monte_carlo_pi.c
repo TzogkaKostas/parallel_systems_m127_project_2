@@ -7,8 +7,6 @@
 
 #define HELP_MESSAGE "Usage: %s -p <number of points>\n"
 
-long long int 	g_circle_points = 0;
-
 
 int parse_arguments(int argc, char* argv[], long long int *num_of_points) {
    for (int i = 1; i < argc; i++) {
@@ -57,94 +55,68 @@ long long int monte_carlo_circle_points(long long int num_of_points, int my_rank
 	return circle_points;
 }
 
-#ifdef MONTE_CARLO_PI_PTHREADS
-void* _monte_carlo_circle_points_pthreads(void *data) {
-	long long int my_circle_points;
-	int my_rank = (long)data;
+double start_time() {
+	double start;
+	MPI_Barrier(MPI_COMM_WORLD);
+	start = MPI_Wtime();
 
-	my_circle_points = monte_carlo_circle_points(g_points_per_thread, my_rank);
-
-	pthread_mutex_lock(&g_counter_mutex);
-	g_circle_points += my_circle_points;
-	pthread_mutex_unlock(&g_counter_mutex);
-	return NULL;
+	return start;
 }
 
-long long int monte_carlo_circle_points_pthreads () {
-	pthread_t *thread_handles;
+double get_elapsed_time(double start) {
+	double finish, elapsed, max_elapsed_time;
 
-	g_points_per_thread = g_num_of_points/(double)g_num_of_threads;
-	thread_handles = malloc(g_num_of_threads*sizeof(pthread_t));
-	pthread_mutex_init(&g_counter_mutex, NULL);
+	MPI_Barrier(MPI_COMM_WORLD);
+	finish = MPI_Wtime();
+	elapsed = finish - start;
 
-	for (long thread = 0; thread < g_num_of_threads; thread++) {
-		pthread_create(&thread_handles[thread], NULL, 
-				_monte_carlo_circle_points_pthreads, (void*) thread);
-	}
+	MPI_Reduce(&elapsed, &max_elapsed_time, 1, MPI_DOUBLE, MPI_MAX, 0, 
+				MPI_COMM_WORLD);
 
-	for (long thread = 0; thread < g_num_of_threads; thread++) {
-		pthread_join(thread_handles[thread], NULL);
-	}
-
-	pthread_mutex_destroy(&g_counter_mutex);
-
-	return g_circle_points;
+	return max_elapsed_time;
 }
-#endif
 
 
 int main(int argc, char* argv[]) {
 	double estimated_pi;
 	long long int circle_points = 0, total_circle_points = 0;
-	double start, finish, elapsed, max_elapsed_time;
+	double start, max_elapsed_time;
 	int comm_sz, my_rank;
 	long long int num_of_points = 0;
 	long long int points_per_process = 0;
 
 
-    MPI_Init(&argc, &argv);
-    MPI_Comm_size(MPI_COMM_WORLD, &comm_sz);
-    MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
+	MPI_Init(&argc, &argv);
+	MPI_Comm_size(MPI_COMM_WORLD, &comm_sz);
+	MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
 
 	if (my_rank == 0) {
 		if (parse_arguments(argc, argv, &num_of_points) != 0)
 			return 1;
 
 		points_per_process = num_of_points/comm_sz;
-
-		for (int process=1; process < comm_sz; process++) {
-        	MPI_Send(&points_per_process, 1, MPI_LONG_LONG, process, 0, 
-						MPI_COMM_WORLD);
-		}
-	}
-	else {
-        MPI_Recv(&points_per_process, 1, MPI_LONG_LONG, 0, 0, MPI_COMM_WORLD, 
-					MPI_STATUS_IGNORE);
 	}
 
-    MPI_Barrier(MPI_COMM_WORLD);
-    start = MPI_Wtime();
+	MPI_Bcast(&points_per_process, 1, MPI_LONG_LONG, 0, MPI_COMM_WORLD);
+
+	start = start_time();
 
 	circle_points = monte_carlo_circle_points(points_per_process, my_rank);
 	MPI_Reduce(&circle_points, &total_circle_points, 1, MPI_LONG_LONG, MPI_SUM, 0,
-           MPI_COMM_WORLD);
+		   MPI_COMM_WORLD);
 
+	max_elapsed_time = get_elapsed_time(start);
 
-    MPI_Barrier(MPI_COMM_WORLD);
-    finish = MPI_Wtime();
-    elapsed = finish - start;
-
-    MPI_Reduce(&elapsed, &max_elapsed_time, 1, MPI_DOUBLE, MPI_MAX, 0, 
-				MPI_COMM_WORLD);
+	printf("[MPI process %d] %lld - %f\n", my_rank, points_per_process, max_elapsed_time);
 
 	if (my_rank == 0) {
 		estimated_pi = 4*total_circle_points/((double) num_of_points);
 
 		printf("Estimated PI: %f\n", estimated_pi);
-    	printf("Execution time: %f seconds\n", max_elapsed_time);
+		printf("Execution time: %f seconds\n", max_elapsed_time);
 	}
 
-    MPI_Finalize();
+	MPI_Finalize();
 
 	return 0;
 }
