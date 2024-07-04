@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 from os.path import abspath
 
-g_REPEATS = 5
+g_REPEATS = 1
 
 def print_execution_time(execution_time):
 	print("Avg time of %d executions: %f secs" % (g_REPEATS, round(execution_time, 6)))

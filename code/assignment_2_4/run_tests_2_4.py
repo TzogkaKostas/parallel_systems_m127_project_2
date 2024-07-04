@@ -5,8 +5,8 @@ from common.common_functions import *
 
 
 
-def run_executable(executable, iterations, num_of_processes, attempt):
-	command = "mpiexec -n " + str(num_of_processes) + " " + executable + ' -p ' + str(iterations)
+def run_executable(executable, iterations, num_of_processes, num_of_threads, attempt):
+	command = "mpiexec -n " + str(num_of_processes) + " " + executable + ' -p ' + str(iterations) + ' -t ' + str(num_of_threads)
 
 	if attempt == 0:
 		print(command)
@@ -37,10 +37,10 @@ def parse_output(splitlines):
 
 	return num_of_processes, num_of_points, estimated_PI, execution_time
 
-def run_experiments(executable, num_of_points, num_of_processes):
+def run_experiments(executable, num_of_points, num_of_processes, num_of_threads):
 	exec_times = []
 	for i in range(g_REPEATS):
-		output_serial = run_executable(executable, num_of_points, num_of_processes, i)
+		output_serial = run_executable(executable, num_of_points, num_of_processes, num_of_threads, i)
 		threads, points, estimated_PI, exec_time_i = parse_output(output_serial.splitlines())
 		exec_times.append(exec_time_i)
 
@@ -50,34 +50,38 @@ def run_experiments(executable, num_of_points, num_of_processes):
 
 
 
-def run_tests(executables, num_of_points_list, g_num_of_processes_list):
+def run_tests(executables, num_of_points_list, g_num_of_processes_list, g_num_of_threads_list):
 	results = [['Number of Points', 'Processes',
 				'Execution Time - MPI', 'Speedup - MPI', 'Efficiency - MPI']]
 	
 	serial_exec_time = 0
 	for num_of_points in num_of_points_list:
 		for num_of_processes in g_num_of_processes_list:
-			exec_time = run_experiments(executables[0], num_of_points, 1)
-			print_execution_time(exec_time)
+			for num_of_threads in g_num_of_threads_list:
 
-			if num_of_processes == 1:
-				serial_exec_time = exec_time
+				exec_time = run_experiments(executables[0], num_of_points, num_of_processes, num_of_threads)
+				print_execution_time(exec_time)
 
-			speedup = safe_division(serial_exec_time, exec_time)
-			efficiency = speedup/num_of_processes
+				if num_of_processes == 1:
+					serial_exec_time = exec_time
 
-			results.append(['{:.2e}'.format(num_of_points), num_of_processes,
-				   			str(exec_time), str(speedup), str(efficiency)])
+				speedup = safe_division(serial_exec_time, exec_time)
+				efficiency = speedup/num_of_processes
+
+				results.append(['{:.2e}'.format(num_of_points), num_of_processes,
+								str(exec_time), str(speedup), str(efficiency)])
 	
 	return results
 
 
-g_executables = ['./monte_carlo_pi_mpi']
+g_executables = ['./monte_carlo_pi_hybrid']
 g_num_of_points_list = [1000000000*(10**i) for i in range(2)]
-g_num_of_processes_list = [1, 2, 4, 8, 16, 32]
+g_num_of_processes_list = [1, 2, 4]
+g_num_of_threads_list = [1, 2, 4, 8, 16]
 
-g_num_of_points_list = [10000*(10**i) for i in range(2)]
-g_num_of_processes_list = [1,2,4]
+# g_num_of_points_list = [10000*(10**i) for i in range(1)]
+# g_num_of_processes_list = [4]
+# g_num_of_threads_list = [2]
 
-results = run_tests(g_executables, g_num_of_points_list, g_num_of_processes_list)
-plot_table(results, "./output/assignment_1_1.png", (8, 6))
+results = run_tests(g_executables, g_num_of_points_list, g_num_of_processes_list, g_num_of_threads_list)
+plot_table(results, "./output/assignment_2_4.png", (8, 6))

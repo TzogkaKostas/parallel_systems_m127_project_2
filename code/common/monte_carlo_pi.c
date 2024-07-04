@@ -159,8 +159,8 @@ int main(int argc, char* argv[]) {
 
 	max_elapsed_time = get_elapsed_time(start);
 
+
 	if (my_rank == 0) {
-		printf("\n\n\n\ntotal: %lld\n", total_circle_points);
 		estimated_pi = 4*total_circle_points/((double) num_of_points);
 
 		printf("Estimated PI: %f\n", estimated_pi);
