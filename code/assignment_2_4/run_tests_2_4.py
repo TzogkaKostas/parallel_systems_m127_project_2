@@ -79,9 +79,9 @@ g_num_of_points_list = [1000000000*(10**i) for i in range(2)]
 g_num_of_processes_list = [1, 2, 4]
 g_num_of_threads_list = [1, 2, 4, 8, 16]
 
-# g_num_of_points_list = [10000*(10**i) for i in range(1)]
-# g_num_of_processes_list = [4]
-# g_num_of_threads_list = [2]
+g_num_of_points_list = [10000*(10**i) for i in range(1)]
+g_num_of_processes_list = [4]
+g_num_of_threads_list = [2]
 
 results = run_tests(g_executables, g_num_of_points_list, g_num_of_processes_list, g_num_of_threads_list)
 plot_table(results, "./output/assignment_2_4.png", (8, 6))
