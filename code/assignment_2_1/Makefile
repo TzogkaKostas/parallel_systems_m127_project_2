@@ -1,7 +1,8 @@
-all: monte_carlo_pi
+all: monte_carlo_pi_mpi
 
-monte_carlo_pi: monte_carlo_pi.c ../common/timer.h
-	mpicc -Wall monte_carlo_pi.c -o monte_carlo_pi
+
+monte_carlo_pi_mpi: ../common/monte_carlo_pi.c
+	mpicc -Wall ../common/monte_carlo_pi.c -o monte_carlo_pi_mpi
 
 clean:
-	rm -rf *.o monte_carlo_pi
+	rm -rf *.o monte_carlo_pi_mpi

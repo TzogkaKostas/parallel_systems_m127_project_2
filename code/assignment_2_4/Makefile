@@ -1,12 +1,7 @@
-all: monte_carlo_pi_hybrid monte_carlo_pi_mpi
+all: monte_carlo_pi_hybrid
 
-
-monte_carlo_pi_mpi: monte_carlo_pi_hybrid.c
-	mpicc -Wall monte_carlo_pi_hybrid.c -o monte_carlo_pi_mpi
-
-# hybrid
-monte_carlo_pi_hybrid: monte_carlo_pi_hybrid.c
-	mpicc -Wall -fopenmp monte_carlo_pi_hybrid.c -o monte_carlo_pi_hybrid -DMONTE_CARLO_PI_OMP
+monte_carlo_pi_hybrid: ../common/monte_carlo_pi.c
+	mpicc -Wall -fopenmp ../common/monte_carlo_pi.c -o monte_carlo_pi_hybrid -DMONTE_CARLO_PI_OMP
 
 clean:
-	rm -rf *.o monte_carlo_pi_hybrid monte_carlo_pi_mpi
+	rm -rf *.o monte_carlo_pi_hybrid
