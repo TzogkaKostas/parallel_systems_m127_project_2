@@ -2,11 +2,12 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
-#include "../common/timer.h"
 #include <mpi.h>
+#include "../common/common_functions.h"
 #ifdef MONTE_CARLO_PI_OMP
 #include <omp.h>
 #endif
+
 
 #ifdef MONTE_CARLO_PI_OMP
 #define HELP_MESSAGE "Usage: %s -p <number of points> -t <number of threads>\n"
@@ -51,27 +52,6 @@ int parse_arguments(int argc, char* argv[], long long int *num_of_points) {
 	#endif
 
 	return 0;
-}
-
-double start_time() {
-	double start;
-	MPI_Barrier(MPI_COMM_WORLD);
-	start = MPI_Wtime();
-
-	return start;
-}
-
-double get_elapsed_time(double start) {
-	double finish, elapsed, max_elapsed_time;
-
-	MPI_Barrier(MPI_COMM_WORLD);
-	finish = MPI_Wtime();
-	elapsed = finish - start;
-
-	MPI_Reduce(&elapsed, &max_elapsed_time, 1, MPI_DOUBLE, MPI_MAX, 0, 
-				MPI_COMM_WORLD);
-
-	return max_elapsed_time;
 }
 
 /**

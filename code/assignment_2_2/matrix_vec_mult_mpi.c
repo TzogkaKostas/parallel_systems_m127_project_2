@@ -1,0 +1,94 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../common/matrix_functions.h"
+#include "../common/common_functions.h"
+#include <mpi.h>
+
+#define HELP_MESSAGE "Usage: %s -s <size> \n"
+
+
+int parse_arguments(int argc, char* argv[], int *size) {
+   for (int i = 1; i < argc; i++) {
+		if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+			printf(HELP_MESSAGE, argv[0]);
+			return 1;
+		} 
+		else if (strcmp(argv[i], "-s") == 0) {
+			*size = atoi(argv[i+1]);
+		}
+	}
+
+	if (*size <= 0) {
+		printf(HELP_MESSAGE, argv[0]);
+		return 2;
+	}
+
+	printf("size: %d\n", *size);
+
+	return 0;
+}
+
+void matrix_multiplication(double matrix_A[], double vector_x[], double vector_y[], int size) {
+	int i, j;
+	double sum;
+
+	for (i = 0; i < size; i++) {
+		sum = 0.0;
+		for (j = 0; j < size; j++) {
+			sum += matrix_A[i*size+j]*vector_x[j];
+		}
+		vector_y[i] = sum;
+	}
+
+	return;
+}
+
+int main(int argc, char* argv[]) {
+	double start, max_elapsed_time;
+	int size;
+	double *matrix_A = NULL, *vector_x = NULL, *vector_y = NULL;
+	int comm_sz, my_rank;
+
+
+	MPI_Init(&argc, &argv);
+	MPI_Comm_size(MPI_COMM_WORLD, &comm_sz);
+	MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
+
+	if (my_rank == 0) {
+		if (parse_arguments(argc, argv, &size) != 0)
+			return 1;
+
+		initialize_matrix(&matrix_A, size, size);
+		initialize_vector(&vector_x, size);
+		initialize_vector(&vector_y, size);
+
+		generate_matrix(matrix_A, size, size);
+		generate_vector(vector_x, size);
+	}
+
+	start = start_time();
+
+	// matrix_multiplication(matrix_A, vector_x, vector_y, size);
+
+	max_elapsed_time = get_elapsed_time(start);
+
+	if (my_rank == 0) {
+
+		// #ifdef DEBUG
+		print_matrix(matrix_A, size, size);
+		print_column_vector(vector_x, size);
+		print_column_vector(vector_y, size);
+		// #endif
+		printf("Execution time: %f seconds\n", max_elapsed_time);
+		
+		free_matrix(matrix_A);
+		free_vector(vector_x);
+		free_vector(vector_y);
+	}
+
+	MPI_Finalize();
+
+	return 0;
+}
