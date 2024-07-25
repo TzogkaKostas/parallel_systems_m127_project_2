@@ -121,12 +121,12 @@ int main(int argc, char* argv[]) {
 		points_per_process = num_of_points/comm_sz;
 	}
 
+	start = start_time();
+
 	MPI_Bcast(&points_per_process, 1, MPI_LONG_LONG, 0, MPI_COMM_WORLD);
 	#ifdef MONTE_CARLO_PI_OMP
 	MPI_Bcast(&g_num_of_threads, 1, MPI_INT, 0, MPI_COMM_WORLD);
 	#endif
-
-	start = start_time();
 
 	#ifdef MONTE_CARLO_PI_OMP
 	circle_points = monte_carlo_circle_points_omp(points_per_process, my_rank);
