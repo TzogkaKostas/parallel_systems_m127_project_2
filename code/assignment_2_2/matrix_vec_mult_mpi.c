@@ -45,12 +45,43 @@ void matrix_multiplication(double matrix_A[], double vector_x[], double vector_y
 	return;
 }
 
+void matrix_multiplication_mpi(double matrix_A[], double vector_x[], double vector_y[], int size, int size_per_process) {
+	double *local_matrix_A = NULL;
+	double *local_vector_x = NULL;
+	double *local_vector_y = NULL;
+
+	MPI_Bcast(&size_per_process, 1, MPI_INT, 0, MPI_COMM_WORLD);
+	MPI_Bcast(&size, 1, MPI_INT, 0, MPI_COMM_WORLD);
+
+	initialize_matrix(&local_matrix_A, size, size_per_process);
+	initialize_vector(&local_vector_x, size_per_process);
+	initialize_vector(&local_vector_y, size);
+
+	MPI_Scatter(vector_x, size_per_process, MPI_DOUBLE, local_vector_x, size_per_process, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+
+	MPI_Datatype col_type, col_type_resized;
+	MPI_Type_vector(size, size_per_process, size, MPI_DOUBLE, &col_type);
+	MPI_Type_create_resized(col_type, 0, size_per_process*sizeof(double), &col_type_resized);
+	MPI_Type_commit(&col_type_resized);
+
+	MPI_Scatter(matrix_A, 1, col_type_resized, local_matrix_A, size*size_per_process, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+
+	matrix_multiplication(local_matrix_A, local_vector_x, local_vector_y, size, size_per_process);
+
+	MPI_Reduce(local_vector_y, vector_y, size, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+
+	free_matrix(local_matrix_A);
+	free_vector(local_vector_x);
+	free_vector(local_vector_y);
+}
+
+
 int main(int argc, char* argv[]) {
 	double start, max_elapsed_time;
 	int size;
-	double *matrix_A = NULL, *local_matrix_A = NULL;
-	double *vector_x = NULL, *local_vector_x = NULL;
-	double *vector_y = NULL, *local_vector_y = NULL;
+	double *matrix_A = NULL;
+	double *vector_x = NULL;
+	double *vector_y = NULL;
 	int comm_sz, my_rank, size_per_process;
 
 	MPI_Init(&argc, &argv);
@@ -73,33 +104,7 @@ int main(int argc, char* argv[]) {
 
 	start = start_time();
 
-	MPI_Bcast(&size_per_process, 1, MPI_INT, 0, MPI_COMM_WORLD);
-	MPI_Bcast(&size, 1, MPI_INT, 0, MPI_COMM_WORLD);
-
-	initialize_matrix(&local_matrix_A, size, size_per_process);
-	initialize_vector(&local_vector_x, size_per_process);
-	initialize_vector(&local_vector_y, size);
-
-	MPI_Scatter(vector_x, size_per_process, MPI_DOUBLE, local_vector_x, size_per_process, MPI_DOUBLE, 0, MPI_COMM_WORLD);
-
-	MPI_Datatype col, coltype;
-	MPI_Type_vector(size, size_per_process, size, MPI_DOUBLE, &col);
-	MPI_Type_create_resized(col, 0, size_per_process*sizeof(double), &coltype);
-	MPI_Type_commit(&coltype);
-	MPI_Scatter(matrix_A, 1, coltype, local_matrix_A, size*size_per_process, MPI_DOUBLE, 0, MPI_COMM_WORLD);
-
-	matrix_multiplication(local_matrix_A, local_vector_x, local_vector_y, size, size_per_process);
-
-	// sleep(my_rank);
-	// if (my_rank == 1) 
-	{
-		// printf("rank: %d\n", my_rank);
-		// print_matrix(local_matrix_A, size, size_per_process);
-		// print_column_vector(local_vector_x, size_per_process);
-		// print_column_vector(local_vector_y, size);
-	}
-
-	MPI_Reduce(local_vector_y, vector_y, size, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+	matrix_multiplication_mpi(matrix_A, vector_x, vector_y, size, size_per_process);
 
 	max_elapsed_time = get_elapsed_time(start);
 
@@ -116,10 +121,6 @@ int main(int argc, char* argv[]) {
 		free_vector(vector_x);
 		free_vector(vector_y);
 	}
-
-	free_matrix(local_matrix_A);
-	free_vector(local_vector_x);
-	free_vector(local_vector_y);
 
 	MPI_Finalize();
 
