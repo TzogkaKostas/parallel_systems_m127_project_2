@@ -40,8 +40,8 @@ def parse_output(splitlines):
 def run_experiments(executable, num_of_points, num_of_processes, num_of_threads):
 	exec_times = []
 	for i in range(g_REPEATS):
-		output_serial = run_executable(executable, num_of_points, num_of_processes, num_of_threads, i)
-		threads, points, estimated_PI, exec_time_i = parse_output(output_serial.splitlines())
+		output = run_executable(executable, num_of_points, num_of_processes, num_of_threads, i)
+		threads, points, estimated_PI, exec_time_i = parse_output(output.splitlines())
 		exec_times.append(exec_time_i)
 
 	avg_exec_time = sum(exec_times)/len(exec_times)
