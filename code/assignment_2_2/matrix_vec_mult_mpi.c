@@ -110,11 +110,11 @@ int main(int argc, char* argv[]) {
 
 	if (my_rank == 0) {
 
-		// #ifdef DEBUG
+		#ifdef DEBUG
 		print_matrix(matrix_A, size, size);
 		print_column_vector(vector_x, size);
 		print_column_vector(vector_y, size);
-		// #endif
+		#endif
 		printf("Execution time: %f seconds\n", max_elapsed_time);
 		
 		free_matrix(matrix_A);
