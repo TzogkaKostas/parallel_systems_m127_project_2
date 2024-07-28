@@ -6,7 +6,7 @@ from common.common_functions import *
 
 
 def run_executable(executable, iterations, num_of_processes, num_of_threads, attempt):
-	command = "mpiexec -n " + str(num_of_processes) + " " + executable + ' -p ' + str(iterations) + ' -t ' + str(num_of_threads)
+	command = "mpiexec -n " + get_machines_flag() + str(num_of_processes) + " " + executable + ' -p ' + str(iterations) + ' -t ' + str(num_of_threads)
 
 	if attempt == 0:
 		print(command)

@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 from pathlib import Path
 from os.path import abspath
+import socket
 
 g_REPEATS = 1
 
@@ -23,3 +24,12 @@ def plot_table(data, filename, figsize, display_on_screen=False):
 
 def safe_division(x, y):
 	return x/y if y else 0
+
+def get_machines_flag():
+	hostname = socket.gethostname()
+
+	machine_flag = " "
+	if 'linux' in hostname:
+		machine_flag = "-f ~/machines "
+
+	return machine_flag
