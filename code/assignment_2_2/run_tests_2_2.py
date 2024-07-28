@@ -62,8 +62,8 @@ def run_tests(executables, matrix_sizes, num_of_processes_list):
 
 
 g_executables = ['./matrix_vec_mult_mpi']
-g_matrix_sizes = [8, 20, 40]
-g_num_of_processes_list = [1, 2, 4]
+g_matrix_sizes = [10000]
+g_num_of_processes_list = [1, 2, 4, 8, 16, 32]
 
 results = run_tests(g_executables, g_matrix_sizes, g_num_of_processes_list)
 plot_table(results, "./output/assignment_2_2.png", (10, 12))
