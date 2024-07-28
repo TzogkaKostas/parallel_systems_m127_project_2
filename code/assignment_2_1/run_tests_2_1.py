@@ -56,7 +56,7 @@ def run_tests(executables, num_of_points_list, g_num_of_processes_list):
 	serial_exec_time = 0
 	for num_of_points in num_of_points_list:
 		for num_of_processes in g_num_of_processes_list:
-			exec_time = run_experiments(executables[0], num_of_points, 1)
+			exec_time = run_experiments(executables[0], num_of_points, num_of_processes)
 			print_execution_time(exec_time)
 
 			if num_of_processes == 1:
