@@ -30,6 +30,6 @@ def get_machines_flag():
 
 	machine_flag = " "
 	if 'linux' in hostname:
-		machine_flag = "-f ~/machines "
+		machine_flag = " -f ~/machines "
 
 	return machine_flag

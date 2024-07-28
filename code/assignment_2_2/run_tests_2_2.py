@@ -4,7 +4,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common.common_functions import *
 
 def run_executable(executable, size, num_of_processes, attempt):
-	command = "mpiexec -n " + get_machines_flag() + + str(num_of_processes) + " " + executable + ' -s ' + str(size)
+	command = "mpiexec -n " + str(num_of_processes) + get_machines_flag() + executable + ' -s ' + str(size)
 
 	if attempt == 0:
 		print(command)
