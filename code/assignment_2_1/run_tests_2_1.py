@@ -73,7 +73,7 @@ def run_tests(executables, num_of_points_list, g_num_of_processes_list):
 
 g_executables = ['./monte_carlo_pi_mpi']
 g_num_of_points_list = [1000000000*(10**i) for i in range(2)]
-g_num_of_processes_list = [1, 2, 4, 8, 16, 32]
+g_num_of_processes_list = [1, 2, 4, 8, 16]
 
 # g_num_of_points_list = [10000*(10**i) for i in range(2)]
 # g_num_of_processes_list = [1,2,4]

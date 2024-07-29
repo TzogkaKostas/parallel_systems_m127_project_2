@@ -62,7 +62,7 @@ def run_tests(executables, num_of_points_list, g_num_of_processes_list, g_num_of
 				exec_time = run_experiments(executables[0], num_of_points, num_of_processes, num_of_threads)
 				print_execution_time(exec_time)
 
-				if num_of_processes == 1:
+				if num_of_processes == 1 and num_of_threads == 1:
 					serial_exec_time = exec_time
 
 				speedup = safe_division(serial_exec_time, exec_time)
