@@ -51,7 +51,7 @@ def run_experiments(executable, num_of_points, num_of_processes, num_of_threads)
 
 
 def run_tests(executables, num_of_points_list, g_num_of_processes_list, g_num_of_threads_list):
-	results = [['Number of Points', 'Processes',
+	results = [['Number of Points', 'Processes', 'Threads',
 				'Execution Time - MPI', 'Speedup - MPI', 'Efficiency - MPI']]
 	
 	serial_exec_time = 0
@@ -68,7 +68,7 @@ def run_tests(executables, num_of_points_list, g_num_of_processes_list, g_num_of
 				speedup = safe_division(serial_exec_time, exec_time)
 				efficiency = speedup/num_of_processes
 
-				results.append(['{:.2e}'.format(num_of_points), num_of_processes,
+				results.append(['{:.2e}'.format(num_of_points), num_of_processes, num_of_threads,
 								str(exec_time), str(speedup), str(efficiency)])
 	
 	return results
@@ -76,8 +76,8 @@ def run_tests(executables, num_of_points_list, g_num_of_processes_list, g_num_of
 
 g_executables = ['./monte_carlo_pi_hybrid']
 g_num_of_points_list = [1000000000*(10**i) for i in range(2)]
-g_num_of_processes_list = [1, 2, 4, 8, 16, 32]
-g_num_of_threads_list = [1, 2, 4, 8, 16, 32]
+g_num_of_processes_list = [1, 2, 4, 8, 16]
+g_num_of_threads_list = [1, 2, 4]
 
 # g_num_of_points_list = [10000*(10**i) for i in range(1)]
 # g_num_of_processes_list = [4]
