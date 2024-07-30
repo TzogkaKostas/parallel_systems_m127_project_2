@@ -3,7 +3,7 @@ from pathlib import Path
 from os.path import abspath
 import socket
 
-g_REPEATS = 1
+g_REPEATS = 3
 
 def print_execution_time(execution_time):
 	print("Avg time of %d executions: %f secs" % (g_REPEATS, round(execution_time, 6)))
