@@ -62,7 +62,7 @@ def run_tests(executables, matrix_sizes, num_of_processes_list):
 
 
 g_executables = ['./matrix_vec_mult_mpi']
-g_matrix_sizes = [10000, 20000]
+g_matrix_sizes = [20000]
 g_num_of_processes_list = [1, 2, 4, 8, 16]
 
 results = run_tests(g_executables, g_matrix_sizes, g_num_of_processes_list)
