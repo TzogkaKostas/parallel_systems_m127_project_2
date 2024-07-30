@@ -63,7 +63,6 @@ void matrix_multiplication_mpi(double matrix_A[], double vector_x[], double vect
 	MPI_Type_vector(size, size_per_process, size, MPI_DOUBLE, &col_type);
 	MPI_Type_create_resized(col_type, 0, size_per_process*sizeof(double), &col_type_resized);
 	MPI_Type_commit(&col_type_resized);
-
 	MPI_Scatter(matrix_A, 1, col_type_resized, local_matrix_A, size*size_per_process, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
 	matrix_multiplication(local_matrix_A, local_vector_x, local_vector_y, size, size_per_process);
