@@ -19,6 +19,7 @@ The results of the python script are plotted in a table and saved as a .png file
 - Assignment 2.4
   - monte_carlo_pi_hybrid: Hybrid parallelization using MPI and OpenMP.
 - Assignment 2.5
+  - cuda course: course completion screenshots and nbody source code
 
 
 
